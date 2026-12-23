@@ -1,0 +1,531 @@
+# Pay.com for commercetools: the Connect descriptor. The service, event and job applications declare
+# the same configuration: give them the same values.
+deployAs:
+  - name: enabler
+    applicationType: assets
+  - name: mc-app
+    applicationType: merchant-center-custom-application
+    configuration:
+      standardConfiguration:
+        - key: CUSTOM_APPLICATION_ID
+          description: "The Custom Application ID the Merchant Center gave the Pay.com application"
+          required: true
+        - key: ENTRY_POINT_URI_PATH
+          description: "The application's entry point URI path; the same as the service's PAY_COM_MC_APP_ENTRY_POINT"
+          required: true
+          default: "pay-com"
+        - key: CLOUD_IDENTIFIER
+          description: "The Merchant Center region (gcp-eu, gcp-us, gcp-au, aws-eu, aws-us)"
+          required: false
+          default: "gcp-eu"
+        - key: PAY_COM_SERVICE_URL
+          description: "This connector's service application URL, which the application calls through the forward-to proxy"
+          required: true
+  - name: service
+    applicationType: service
+    endpoint: /
+    scripts:
+      postDeploy: npm install && npm run connector:post-deploy
+    configuration:
+      standardConfiguration:
+        - key: CTP_PROJECT_KEY
+          description: "commercetools project key"
+          required: true
+        - key: CTP_CLIENT_ID
+          description: "commercetools API client with manage_payments, manage_orders, manage_customers, view_sessions, manage_locked_carts, manage_key_value_documents, manage_payment_methods, manage_types, manage_states, manage_subscriptions, introspect_oauth_tokens and view_shipping_methods; manage_connectors_deployments to disconnect an account from the Merchant Center application; manage_recurring_payment_jobs for Recurring Orders"
+          required: true
+        - key: CTP_AUTH_URL
+          description: "commercetools Auth URL"
+          required: true
+          default: "https://auth.europe-west1.gcp.commercetools.com"
+        - key: CTP_API_URL
+          description: "commercetools API URL"
+          required: true
+          default: "https://api.europe-west1.gcp.commercetools.com"
+        - key: CTP_SESSION_URL
+          description: "commercetools Session API URL"
+          required: true
+          default: "https://session.europe-west1.gcp.commercetools.com"
+        - key: CTP_CHECKOUT_URL
+          description: "commercetools Checkout API URL (recurring payment jobs)"
+          required: true
+          default: "https://checkout.europe-west1.gcp.commercetools.com"
+        - key: CTP_CONNECT_URL
+          description: "commercetools Connect API URL, which the connector uses to update its own deployment"
+          required: true
+          default: "https://connect.europe-west1.gcp.commercetools.com"
+        - key: CTP_JWKS_URL
+          description: "Merchant Center JWKS URL"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com/.well-known/jwks.json"
+        - key: CTP_JWT_ISSUER
+          description: "Merchant Center JWT issuer"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com"
+        - key: PAY_COM_DEPLOYMENT_KEY
+          description: "This deployment's key, so the connector can update its own configuration"
+          required: false
+        - key: PAY_COM_SERVICE_URL
+          description: "The service application's URL (commercetools Connect sets CONNECT_SERVICE_URL for the service itself)"
+          required: false
+        - key: PAY_COM_ENVIRONMENT
+          description: "live or sandbox"
+          required: false
+          default: "sandbox"
+        - key: PAY_COM_REFERENCE_PREFIX
+          description: "Prefix of the Pay.com reference, for accounts shared by several shops"
+          required: false
+        - key: PAY_COM_ORDER_NUMBER_PREFIX
+          description: "Prefix of generated order numbers, when the commercetools session has no futureOrderNumber"
+          required: false
+        - key: PAY_COM_CAPTURE_MODE
+          description: "automatic, after_order (authorize, create the order, then capture) or manual"
+          required: false
+          default: "automatic"
+        - key: PAY_COM_CAPTURE_ON
+          description: "Shipment states and Complete that capture an authorized payment"
+          required: false
+          default: "Shipped,Delivered,Complete"
+        - key: PAY_COM_SAVED_CARDS
+          description: "true lets signed-in customers save cards. A Recurring Order's card is kept for its later cycles either way, outside their saved cards when this is false"
+          required: false
+          default: "true"
+        - key: PAY_COM_PAYMENT_FORM
+          description: "fields (card fields and the shop's own method list; the drop-in where the SDK has none) or dropin"
+          required: false
+          default: "fields"
+        - key: PAY_COM_EXPRESS_CART
+          description: "Express checkout buttons on the cart and mini-cart (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_PRODUCT
+          description: "Express checkout buttons on product pages (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_CHECKOUT
+          description: "Express checkout buttons at the top of the checkout, above the shopper's details (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_REQUIRED_FIELDS
+          description: "Checkout fields the storefront requires (comma-separated, custom.<name> for custom fields); express hides when the wallet can't fill one"
+          required: false
+        - key: PAY_COM_EXPRESS_FILLABLE_FIELDS
+          description: "Required fields the shop fills another way, so they don't hide express checkout"
+          required: false
+        - key: PAY_COM_MC_APP_ENTRY_POINT
+          description: "The Pay.com Merchant Center application's entry point (its ENTRY_POINT_URI_PATH): its View and Manage permissions are checked"
+          required: false
+          default: "pay-com"
+        - key: PAY_COM_LOCK_CART
+          description: "true locks the cart while it is being paid (needs manage_locked_carts)"
+          required: false
+          default: "true"
+        - key: PAY_COM_MERCHANT_RETURN_URL
+          description: "Where shoppers land after paying, unless the commercetools session names merchantReturnUrl"
+          required: true
+        - key: PAY_COM_ADMIN_RETURN_URL
+          description: "Where the Merchant Center returns to after an account change; defaults to the Pay.com application's page in the Merchant Center"
+          required: false
+        - key: PAY_COM_ALLOWED_ORIGINS
+          description: "Storefront origins allowed to call the service, comma separated, or *"
+          required: false
+          default: "*"
+        - key: PAY_COM_SESSION_LIMIT
+          description: "New Pay.com sessions per visitor per 15 minutes"
+          required: false
+          default: "20"
+        - key: PAY_COM_PENDING_TIMEOUT_MINUTES
+          description: "How long an attached, unpaid cart stays locked"
+          required: false
+          default: "120"
+        - key: PAY_COM_CONNECT_ISSUER
+          description: "Local tests only: another sign-in service (must be on localhost)"
+          required: false
+        - key: PAY_COM_SDK_URL
+          description: "Overrides the Pay.com JS SDK URL"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced live secret verifies, ms"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_ENDPOINT_ID
+          description: "The live webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_LIVE_KEY_SITE
+          description: "Where the live key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_LIVE_CONNECTION
+          description: "The live connection, without its key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced sandbox secret verifies, ms"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_ENDPOINT_ID
+          description: "The sandbox webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_SANDBOX_KEY_SITE
+          description: "Where the sandbox key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_SANDBOX_CONNECTION
+          description: "The sandbox connection, without its key"
+          required: false
+      securedConfiguration:
+        - key: CTP_CLIENT_SECRET
+          description: "commercetools client secret"
+          required: true
+        - key: PAY_COM_LIVE_API_KEY
+          description: "Pay.com live API key"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET
+          description: "Pay.com live webhook signing secret"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced live webhook secret, verifying for 24 hours"
+          required: false
+        - key: PAY_COM_SANDBOX_API_KEY
+          description: "Pay.com sandbox API key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET
+          description: "Pay.com sandbox webhook signing secret"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced sandbox webhook secret, verifying for 24 hours"
+          required: false
+  - name: event
+    applicationType: event
+    endpoint: /event
+    scripts:
+      postDeploy: npm install && npm run connector:post-deploy
+      preUndeploy: npm install && npm run connector:pre-undeploy
+    configuration:
+      standardConfiguration:
+        - key: CTP_PROJECT_KEY
+          description: "commercetools project key"
+          required: true
+        - key: CTP_CLIENT_ID
+          description: "commercetools API client with manage_payments, manage_orders, manage_customers, view_sessions, manage_locked_carts, manage_key_value_documents, manage_payment_methods, manage_types, manage_states, manage_subscriptions, introspect_oauth_tokens and view_shipping_methods; manage_connectors_deployments to disconnect an account from the Merchant Center application; manage_recurring_payment_jobs for Recurring Orders"
+          required: true
+        - key: CTP_AUTH_URL
+          description: "commercetools Auth URL"
+          required: true
+          default: "https://auth.europe-west1.gcp.commercetools.com"
+        - key: CTP_API_URL
+          description: "commercetools API URL"
+          required: true
+          default: "https://api.europe-west1.gcp.commercetools.com"
+        - key: CTP_SESSION_URL
+          description: "commercetools Session API URL"
+          required: true
+          default: "https://session.europe-west1.gcp.commercetools.com"
+        - key: CTP_CHECKOUT_URL
+          description: "commercetools Checkout API URL (recurring payment jobs)"
+          required: true
+          default: "https://checkout.europe-west1.gcp.commercetools.com"
+        - key: CTP_CONNECT_URL
+          description: "commercetools Connect API URL, which the connector uses to update its own deployment"
+          required: true
+          default: "https://connect.europe-west1.gcp.commercetools.com"
+        - key: CTP_JWKS_URL
+          description: "Merchant Center JWKS URL"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com/.well-known/jwks.json"
+        - key: CTP_JWT_ISSUER
+          description: "Merchant Center JWT issuer"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com"
+        - key: PAY_COM_DEPLOYMENT_KEY
+          description: "This deployment's key, so the connector can update its own configuration"
+          required: false
+        - key: PAY_COM_SERVICE_URL
+          description: "The service application's URL (commercetools Connect sets CONNECT_SERVICE_URL for the service itself)"
+          required: false
+        - key: PAY_COM_ENVIRONMENT
+          description: "live or sandbox"
+          required: false
+          default: "sandbox"
+        - key: PAY_COM_REFERENCE_PREFIX
+          description: "Prefix of the Pay.com reference, for accounts shared by several shops"
+          required: false
+        - key: PAY_COM_ORDER_NUMBER_PREFIX
+          description: "Prefix of generated order numbers, when the commercetools session has no futureOrderNumber"
+          required: false
+        - key: PAY_COM_CAPTURE_MODE
+          description: "automatic, after_order (authorize, create the order, then capture) or manual"
+          required: false
+          default: "automatic"
+        - key: PAY_COM_CAPTURE_ON
+          description: "Shipment states and Complete that capture an authorized payment"
+          required: false
+          default: "Shipped,Delivered,Complete"
+        - key: PAY_COM_SAVED_CARDS
+          description: "true lets signed-in customers save cards. A Recurring Order's card is kept for its later cycles either way, outside their saved cards when this is false"
+          required: false
+          default: "true"
+        - key: PAY_COM_PAYMENT_FORM
+          description: "fields (card fields and the shop's own method list; the drop-in where the SDK has none) or dropin"
+          required: false
+          default: "fields"
+        - key: PAY_COM_EXPRESS_CART
+          description: "Express checkout buttons on the cart and mini-cart (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_PRODUCT
+          description: "Express checkout buttons on product pages (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_CHECKOUT
+          description: "Express checkout buttons at the top of the checkout, above the shopper's details (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_REQUIRED_FIELDS
+          description: "Checkout fields the storefront requires (comma-separated, custom.<name> for custom fields); express hides when the wallet can't fill one"
+          required: false
+        - key: PAY_COM_EXPRESS_FILLABLE_FIELDS
+          description: "Required fields the shop fills another way, so they don't hide express checkout"
+          required: false
+        - key: PAY_COM_MC_APP_ENTRY_POINT
+          description: "The Pay.com Merchant Center application's entry point (its ENTRY_POINT_URI_PATH): its View and Manage permissions are checked"
+          required: false
+          default: "pay-com"
+        - key: PAY_COM_LOCK_CART
+          description: "true locks the cart while it is being paid (needs manage_locked_carts)"
+          required: false
+          default: "true"
+        - key: PAY_COM_MERCHANT_RETURN_URL
+          description: "Where shoppers land after paying, unless the commercetools session names merchantReturnUrl"
+          required: true
+        - key: PAY_COM_ADMIN_RETURN_URL
+          description: "Where the Merchant Center returns to after an account change; defaults to the Pay.com application's page in the Merchant Center"
+          required: false
+        - key: PAY_COM_ALLOWED_ORIGINS
+          description: "Storefront origins allowed to call the service, comma separated, or *"
+          required: false
+          default: "*"
+        - key: PAY_COM_SESSION_LIMIT
+          description: "New Pay.com sessions per visitor per 15 minutes"
+          required: false
+          default: "20"
+        - key: PAY_COM_PENDING_TIMEOUT_MINUTES
+          description: "How long an attached, unpaid cart stays locked"
+          required: false
+          default: "120"
+        - key: PAY_COM_CONNECT_ISSUER
+          description: "Local tests only: another sign-in service (must be on localhost)"
+          required: false
+        - key: PAY_COM_SDK_URL
+          description: "Overrides the Pay.com JS SDK URL"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced live secret verifies, ms"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_ENDPOINT_ID
+          description: "The live webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_LIVE_KEY_SITE
+          description: "Where the live key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_LIVE_CONNECTION
+          description: "The live connection, without its key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced sandbox secret verifies, ms"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_ENDPOINT_ID
+          description: "The sandbox webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_SANDBOX_KEY_SITE
+          description: "Where the sandbox key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_SANDBOX_CONNECTION
+          description: "The sandbox connection, without its key"
+          required: false
+      securedConfiguration:
+        - key: CTP_CLIENT_SECRET
+          description: "commercetools client secret"
+          required: true
+        - key: PAY_COM_LIVE_API_KEY
+          description: "Pay.com live API key"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET
+          description: "Pay.com live webhook signing secret"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced live webhook secret, verifying for 24 hours"
+          required: false
+        - key: PAY_COM_SANDBOX_API_KEY
+          description: "Pay.com sandbox API key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET
+          description: "Pay.com sandbox webhook signing secret"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced sandbox webhook secret, verifying for 24 hours"
+          required: false
+  - name: job
+    applicationType: job
+    endpoint: /job
+    properties:
+      schedule: "*/5 * * * *"
+    configuration:
+      standardConfiguration:
+        - key: CTP_PROJECT_KEY
+          description: "commercetools project key"
+          required: true
+        - key: CTP_CLIENT_ID
+          description: "commercetools API client with manage_payments, manage_orders, manage_customers, view_sessions, manage_locked_carts, manage_key_value_documents, manage_payment_methods, manage_types, manage_states, manage_subscriptions, introspect_oauth_tokens and view_shipping_methods; manage_connectors_deployments to disconnect an account from the Merchant Center application; manage_recurring_payment_jobs for Recurring Orders"
+          required: true
+        - key: CTP_AUTH_URL
+          description: "commercetools Auth URL"
+          required: true
+          default: "https://auth.europe-west1.gcp.commercetools.com"
+        - key: CTP_API_URL
+          description: "commercetools API URL"
+          required: true
+          default: "https://api.europe-west1.gcp.commercetools.com"
+        - key: CTP_SESSION_URL
+          description: "commercetools Session API URL"
+          required: true
+          default: "https://session.europe-west1.gcp.commercetools.com"
+        - key: CTP_CHECKOUT_URL
+          description: "commercetools Checkout API URL (recurring payment jobs)"
+          required: true
+          default: "https://checkout.europe-west1.gcp.commercetools.com"
+        - key: CTP_CONNECT_URL
+          description: "commercetools Connect API URL, which the connector uses to update its own deployment"
+          required: true
+          default: "https://connect.europe-west1.gcp.commercetools.com"
+        - key: CTP_JWKS_URL
+          description: "Merchant Center JWKS URL"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com/.well-known/jwks.json"
+        - key: CTP_JWT_ISSUER
+          description: "Merchant Center JWT issuer"
+          required: true
+          default: "https://mc-api.europe-west1.gcp.commercetools.com"
+        - key: PAY_COM_DEPLOYMENT_KEY
+          description: "This deployment's key, so the connector can update its own configuration"
+          required: false
+        - key: PAY_COM_SERVICE_URL
+          description: "The service application's URL (commercetools Connect sets CONNECT_SERVICE_URL for the service itself)"
+          required: false
+        - key: PAY_COM_ENVIRONMENT
+          description: "live or sandbox"
+          required: false
+          default: "sandbox"
+        - key: PAY_COM_REFERENCE_PREFIX
+          description: "Prefix of the Pay.com reference, for accounts shared by several shops"
+          required: false
+        - key: PAY_COM_ORDER_NUMBER_PREFIX
+          description: "Prefix of generated order numbers, when the commercetools session has no futureOrderNumber"
+          required: false
+        - key: PAY_COM_CAPTURE_MODE
+          description: "automatic, after_order (authorize, create the order, then capture) or manual"
+          required: false
+          default: "automatic"
+        - key: PAY_COM_CAPTURE_ON
+          description: "Shipment states and Complete that capture an authorized payment"
+          required: false
+          default: "Shipped,Delivered,Complete"
+        - key: PAY_COM_SAVED_CARDS
+          description: "true lets signed-in customers save cards. A Recurring Order's card is kept for its later cycles either way, outside their saved cards when this is false"
+          required: false
+          default: "true"
+        - key: PAY_COM_PAYMENT_FORM
+          description: "fields (card fields and the shop's own method list; the drop-in where the SDK has none) or dropin"
+          required: false
+          default: "fields"
+        - key: PAY_COM_EXPRESS_CART
+          description: "Express checkout buttons on the cart and mini-cart (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_PRODUCT
+          description: "Express checkout buttons on product pages (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_CHECKOUT
+          description: "Express checkout buttons at the top of the checkout, above the shopper's details (the Merchant Center application can change it)"
+          required: false
+          default: "true"
+        - key: PAY_COM_EXPRESS_REQUIRED_FIELDS
+          description: "Checkout fields the storefront requires (comma-separated, custom.<name> for custom fields); express hides when the wallet can't fill one"
+          required: false
+        - key: PAY_COM_EXPRESS_FILLABLE_FIELDS
+          description: "Required fields the shop fills another way, so they don't hide express checkout"
+          required: false
+        - key: PAY_COM_MC_APP_ENTRY_POINT
+          description: "The Pay.com Merchant Center application's entry point (its ENTRY_POINT_URI_PATH): its View and Manage permissions are checked"
+          required: false
+          default: "pay-com"
+        - key: PAY_COM_LOCK_CART
+          description: "true locks the cart while it is being paid (needs manage_locked_carts)"
+          required: false
+          default: "true"
+        - key: PAY_COM_MERCHANT_RETURN_URL
+          description: "Where shoppers land after paying, unless the commercetools session names merchantReturnUrl"
+          required: true
+        - key: PAY_COM_ADMIN_RETURN_URL
+          description: "Where the Merchant Center returns to after an account change; defaults to the Pay.com application's page in the Merchant Center"
+          required: false
+        - key: PAY_COM_ALLOWED_ORIGINS
+          description: "Storefront origins allowed to call the service, comma separated, or *"
+          required: false
+          default: "*"
+        - key: PAY_COM_SESSION_LIMIT
+          description: "New Pay.com sessions per visitor per 15 minutes"
+          required: false
+          default: "20"
+        - key: PAY_COM_PENDING_TIMEOUT_MINUTES
+          description: "How long an attached, unpaid cart stays locked"
+          required: false
+          default: "120"
+        - key: PAY_COM_CONNECT_ISSUER
+          description: "Local tests only: another sign-in service (must be on localhost)"
+          required: false
+        - key: PAY_COM_SDK_URL
+          description: "Overrides the Pay.com JS SDK URL"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced live secret verifies, ms"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_ENDPOINT_ID
+          description: "The live webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_LIVE_KEY_SITE
+          description: "Where the live key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_LIVE_CONNECTION
+          description: "The live connection, without its key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS_UNTIL
+          description: "Until when the replaced sandbox secret verifies, ms"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_ENDPOINT_ID
+          description: "The sandbox webhook endpoint the connector created"
+          required: false
+        - key: PAY_COM_SANDBOX_KEY_SITE
+          description: "Where the sandbox key was connected; a copy of the deployment differs"
+          required: false
+        - key: PAY_COM_SANDBOX_CONNECTION
+          description: "The sandbox connection, without its key"
+          required: false
+      securedConfiguration:
+        - key: CTP_CLIENT_SECRET
+          description: "commercetools client secret"
+          required: true
+        - key: PAY_COM_LIVE_API_KEY
+          description: "Pay.com live API key"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET
+          description: "Pay.com live webhook signing secret"
+          required: false
+        - key: PAY_COM_LIVE_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced live webhook secret, verifying for 24 hours"
+          required: false
+        - key: PAY_COM_SANDBOX_API_KEY
+          description: "Pay.com sandbox API key"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET
+          description: "Pay.com sandbox webhook signing secret"
+          required: false
+        - key: PAY_COM_SANDBOX_WEBHOOK_SECRET_PREVIOUS
+          description: "The replaced sandbox webhook secret, verifying for 24 hours"
+          required: false

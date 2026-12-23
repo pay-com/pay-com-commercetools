@@ -1,0 +1,53 @@
+/*
+ * A payment method's own inputs (a BLIK code, a bank), which the enabler draws in the storefront's
+ * option for the method (fields.methodFieldsFor) or under the method list. Shipped as
+ * pay-com-method-fields.css next to the enabler's script. The layout rules weigh nothing
+ * (:where), so the storefront's own classes (fields.methodFieldClasses) win; an error's colour and
+ * border follow --pay-com-method-field-error-color.
+ */
+:where(.pay-com-method-field) {
+  margin: 0 0 1em;
+}
+
+:where(.pay-com-method-field__label) {
+  display: block;
+  margin: 0 0 0.25em;
+}
+
+:where(.pay-com-method-field__input, .pay-com-method-field__select) {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+:where(.pay-com-method-field__group) {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+:where(.pay-com-method-field__choice) {
+  display: block;
+  cursor: pointer;
+}
+
+:where(.pay-com-method-field__description) {
+  font-size: 0.875em;
+  margin: 0.25em 0 0;
+  opacity: 0.8;
+}
+
+:where(.pay-com-method-field__error) {
+  color: var(--pay-com-method-field-error-color, #cc1818);
+  font-size: 0.875em;
+  margin: 0.25em 0 0;
+}
+
+.pay-com-method-field__error:empty {
+  display: none;
+}
+
+/* Over the storefront's own input class: an input with an error shows it. */
+.pay-com-method-field--invalid .pay-com-method-field__input,
+.pay-com-method-field--invalid .pay-com-method-field__select {
+  border-color: var(--pay-com-method-field-error-color, #cc1818);
+}
